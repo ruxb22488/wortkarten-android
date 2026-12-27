@@ -5,9 +5,12 @@ import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
 import android.view.Gravity;
+import android.view.animation.DecelerateInterpolator;
+import android.view.animation.OvershootInterpolator;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
+import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.ScrollView;
@@ -45,6 +48,7 @@ public class TestActivity extends Activity {
     String[] opts = null;
     int correct = -1, sel = -1;
     boolean revealed = false;
+    boolean fresh = true;
 
     // 阅读
     JSONArray texts = null;
@@ -157,7 +161,7 @@ public class TestActivity extends Activity {
         for (int i = 0; i < ids.length; i++) ids[i] = l.get(i);
         ok = new boolean[ids.length];
         for (int i = 0; i < ok.length; i++) ok[i] = true;
-        round = 1; pos = 0; score = 0; asked = 0; sel = -1; opts = null; revealed = false;
+        round = 1; pos = 0; score = 0; asked = 0; sel = -1; opts = null; revealed = false; fresh = true;
         render();
     }
 
@@ -215,7 +219,7 @@ public class TestActivity extends Activity {
             return;
         }
         if (pos >= ids.length) {
-            if (round < 3) { round++; pos = 0; sel = -1; opts = null; revealed = false; }
+            if (round < 3) { round++; pos = 0; sel = -1; opts = null; revealed = false; fresh = true; }
             else { doneScreen(); return; }
         }
         final int i = ids[pos];
@@ -320,17 +324,49 @@ public class TestActivity extends Activity {
             }
             page.addView(box, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1.6f));
 
+            // 固定高度的反馈区：无论有没有“下一题/熟悉度”，布局都不跳
+            FrameLayout footBox = new FrameLayout(this);
+            page.addView(footBox, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(78), dp(6)));
             if (sel >= 0) {
                 boolean good = sel == correct;
-                LinearLayout foot = row();
-                foot.addView(tv(good ? "✓ 答对了" : "✗ 正确答案：" + opts[correct], 14, good ? C_GREEN : C_RED, true),
-                        new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-                Button nx = primaryBtn("下一题 →");
-                nx.setOnClickListener(new View.OnClickListener() {
-                    @Override public void onClick(View v) { nextWord(); }
-                });
-                foot.addView(nx);
-                page.addView(foot, lp(LinearLayout.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, dp(8)));
+                if (good) {
+                    LinearLayout fr = new LinearLayout(this);
+                    fr.setOrientation(LinearLayout.VERTICAL);
+                    TextView fl = tv("答对了！这个词你有多熟悉？", 12, C_MUTED, false);
+                    fl.setGravity(Gravity.CENTER);
+                    fr.addView(fl);
+                    LinearLayout btns = row();
+                    String[] fnames = {"未知", "模糊", "已知"};
+                    int[] ffills = {0xFFFBEEEB, 0xFFFDF3DD, 0xFFEAF4EC};
+                    int[] fcols = {C_RED, 0xFF9A7A2F, C_GREEN};
+                    for (int k = 0; k < 3; k++) {
+                        final int lv = k;
+                        Button fb = smallBtn(fnames[k]);
+                        fb.setTextSize(14);
+                        fb.setTextColor(fcols[k]);
+                        fb.setTypeface(Typeface.DEFAULT_BOLD);
+                        fb.setBackground(rounded(ffills[k], 10, 0));
+                        fb.setOnClickListener(new View.OnClickListener() {
+                            @Override public void onClick(View v) { rateFam(lv); }
+                        });
+                        LinearLayout.LayoutParams bp2 = new LinearLayout.LayoutParams(0, dp(42), 1f);
+                        if (k > 0) bp2.leftMargin = dp(6);
+                        btns.addView(fb, bp2);
+                    }
+                    fr.addView(btns, lp(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT, dp(4)));
+                    footBox.addView(fr);
+                } else {
+                    LinearLayout fr = row();
+                    fr.addView(tv("✗ 正确答案：" + opts[correct], 14, C_RED, true),
+                            new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+                    Button nx = primaryBtn("下一题 →");
+                    nx.setOnClickListener(new View.OnClickListener() {
+                        @Override public void onClick(View v) { nextWord(); }
+                    });
+                    fr.addView(nx);
+                    footBox.addView(fr, new FrameLayout.LayoutParams(
+                            FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.CENTER_VERTICAL));
+                }
             }
         } else {
             // 第 2 / 3 轮：看答案 → 自评
@@ -372,6 +408,30 @@ public class TestActivity extends Activity {
                 box.addView(btns, lp(LinearLayout.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, dp(12)));
             }
         }
+        if (fresh) {
+            fresh = false;
+            for (int k = 0; k < page.getChildCount(); k++) animIn(page.getChildAt(k), 32 * k);
+        } else if (sel >= 0 || revealed) {
+            if (page.getChildCount() > 0) pop(page.getChildAt(page.getChildCount() - 1));
+        }
+    }
+
+    void animIn(View v, int delayMs) {
+        v.setAlpha(0f);
+        v.setTranslationY(dp(10));
+        v.animate().alpha(1f).translationY(0f).setStartDelay(delayMs).setDuration(220)
+                .setInterpolator(new DecelerateInterpolator()).start();
+    }
+
+    void pop(View v) {
+        v.setScaleX(0.92f); v.setScaleY(0.92f);
+        v.animate().scaleX(1f).scaleY(1f).setDuration(240).setInterpolator(new OvershootInterpolator(2f)).start();
+    }
+
+    void rateFam(int lv) {
+        if (ids.length == 0) return;
+        Data.rate(this, ids[pos], lv);
+        nextWord();
     }
 
     void rate(boolean known) {
@@ -385,6 +445,7 @@ public class TestActivity extends Activity {
         sel = -1;
         opts = null;
         revealed = false;
+        fresh = true;
         pos++;
         render();
     }
@@ -399,7 +460,7 @@ public class TestActivity extends Activity {
         for (int k = 0; k < Math.min(3, idx.size()); k++) {
             try { texts.put(all.get(idx.get(k))); } catch (Exception e) { }
         }
-        rRound = 0; rQi = 0; rSel = -1; rScore = 0; rAsked = 0;
+        rRound = 0; rQi = 0; rSel = -1; rScore = 0; rAsked = 0; fresh = true;
         render();
     }
 
@@ -491,9 +552,15 @@ public class TestActivity extends Activity {
             if (why.length() > 0) page.addView(tv(why, 12, C_MUTED, false), lp(LinearLayout.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, dp(2)));
             Button nx = primaryBtn("Weiter →");
             nx.setOnClickListener(new View.OnClickListener() {
-                @Override public void onClick(View v) { rQi++; rSel = -1; render(); }
+                @Override public void onClick(View v) { rQi++; rSel = -1; fresh = true; render(); }
             });
             page.addView(nx, lp(LinearLayout.LayoutParams.MATCH_PARENT, dp(44), dp(6)));
+        }
+        if (fresh) {
+            fresh = false;
+            for (int k = 0; k < page.getChildCount(); k++) animIn(page.getChildAt(k), 32 * k);
+        } else if (rSel >= 0) {
+            if (page.getChildCount() > 0) pop(page.getChildAt(page.getChildCount() - 1));
         }
     }
 
