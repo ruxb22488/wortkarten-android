@@ -140,7 +140,10 @@ public class MainActivity extends Activity {
                 runOnUiThread(new Runnable() {
                     @Override
                     public void run() {
-                        if (!isFinishing()) setTab(0);
+                        if (!isFinishing()) {
+                            int tab0 = getIntent().getIntExtra("tab", 0);
+                            setTab(tab0 == 4 ? 4 : 0);
+                        }
                     }
                 });
             }
