@@ -10,7 +10,7 @@
 
 ### 下载安装
 
-- 到 [Releases](../../releases) 下载 `Wortkarten-1.6.1.apk`
+- 到 [Releases](../../releases) 下载 `Wortkarten-1.6.2.apk`
 - 包名 `com.dsh.wortkarten`，minSdk 23（Android 6.0+），targetSdk 34
 - 和旧版（WebView 套壳）同一个签名，可以直接覆盖安装
 
@@ -55,7 +55,7 @@ tools/strip_enclosing.py     构建辅助（去掉 MethodParameters，见下）
 
 ```powershell
 python tools/build_native_data.py     # 生成 app/src/main/assets/wk.json
-powershell -File tools/build_apk.ps1  # → Wortkarten-1.6.1.apk
+powershell -File tools/build_apk.ps1  # → Wortkarten-1.6.2.apk
 ```
 
 - 还需要 `app/src/main/assets/img/`（2748 张 webp）和 `app/src/main/assets/audio/`（11617 条 opus）——体积大，没放进仓库，APK 里已包含。
@@ -76,7 +76,7 @@ powershell -File tools/build_apk.ps1  # → Wortkarten-1.6.1.apk
 
 ### Download & install
 
-- Get `Wortkarten-1.6.1.apk` from [Releases](../../releases)
+- Get `Wortkarten-1.6.2.apk` from [Releases](../../releases)
 - Package `com.dsh.wortkarten`, minSdk 23 (Android 6.0+), targetSdk 34
 - Signed with the same key as the previous (WebView-shell) version, so it installs as an in-place upgrade
 
@@ -121,7 +121,7 @@ Requires Android SDK build-tools 34, platforms/android-34 and JDK 21.
 
 ```powershell
 python tools/build_native_data.py     # → app/src/main/assets/wk.json
-powershell -File tools/build_apk.ps1  # → Wortkarten-1.6.1.apk
+powershell -File tools/build_apk.ps1  # → Wortkarten-1.6.2.apk
 ```
 
 - You also need `app/src/main/assets/img/` (2,748 webp) and `app/src/main/assets/audio/` (11,617 opus) — too large for the repo, already bundled in the APK.
@@ -142,7 +142,7 @@ powershell -File tools/build_apk.ps1  # → Wortkarten-1.6.1.apk
 
 ### Download & Installation
 
-- `Wortkarten-1.6.1.apk` unter [Releases](../../releases) herunterladen
+- `Wortkarten-1.6.2.apk` unter [Releases](../../releases) herunterladen
 - Paket `com.dsh.wortkarten`, minSdk 23 (Android 6.0+), targetSdk 34
 - Mit demselben Schlüssel signiert wie die vorherige (WebView-)Version — installiert sich als Update
 
@@ -187,7 +187,7 @@ Benötigt Android SDK build-tools 34, platforms/android-34 und JDK 21.
 
 ```powershell
 python tools/build_native_data.py     # → app/src/main/assets/wk.json
-powershell -File tools/build_apk.ps1  # → Wortkarten-1.6.1.apk
+powershell -File tools/build_apk.ps1  # → Wortkarten-1.6.2.apk
 ```
 
 - Außerdem werden `app/src/main/assets/img/` (2.748 WebP) und `app/src/main/assets/audio/` (11.617 Opus) gebraucht — zu groß fürs Repository, in der APK bereits enthalten.
