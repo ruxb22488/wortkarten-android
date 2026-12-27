@@ -1,6 +1,9 @@
 package com.dsh.wortkarten;
 
 import android.app.Activity;
+import android.app.AlertDialog;
+import android.content.DialogInterface;
+import android.content.Intent;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
@@ -46,6 +49,7 @@ public class StudyActivity extends Activity {
     LinearLayout cur;
     FrameLayout body;
     TextView topTitle, topSub;
+    TextView[] navItems = new TextView[8];
 
     // 拼写
     int[] spIds = new int[0];
@@ -119,9 +123,67 @@ public class StudyActivity extends Activity {
         body = new FrameLayout(this);
         root.addView(body, new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f));
+
+        // 底部导航（和首页一致）：点菜单只切页，不再跳进没有菜单的“全屏”页
+        View navHair = new View(this);
+        navHair.setBackgroundColor(0x1A6B5330);
+        root.addView(navHair, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(1)));
+        LinearLayout nav = new LinearLayout(this);
+        nav.setOrientation(LinearLayout.HORIZONTAL);
+        nav.setBackgroundColor(0xFFF7EFDD);
+        final String[] navNames = {"今日", "课程", "词库", "复习", "语法", "拼写", "情景", "统计"};
+        final String[] navModes = {"", "course", "vocab", "review", "grammar", "spell", "scenes", ""};
+        for (int i = 0; i < navNames.length; i++) {
+            final int ni = i;
+            TextView nt = tv(navNames[i], 11, C_MUTED, false);
+            nt.setGravity(Gravity.CENTER);
+            nt.setLayoutParams(new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f));
+            nt.setOnClickListener(new View.OnClickListener() {
+                @Override public void onClick(View v) {
+                    if (ni == 0) { finish(); return; }
+                    if (ni == 7) {
+                        Intent it = new Intent(StudyActivity.this, MainActivity.class);
+                        it.putExtra("tab", 4);
+                        it.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+                        startActivity(it);
+                        finish();
+                        return;
+                    }
+                    if (!navModes[ni].equals(mode)) switchMode(navModes[ni]);
+                }
+            });
+            nav.addView(nt);
+            navItems[i] = nt;
+        }
+        root.addView(nav, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(52)));
+        markNav();
+
         setContentView(root);
 
         if ("spell".equals(mode)) spIds = Data.dailyIds(this);
+        route();
+    }
+
+    void markNav() {
+        String[] nm = {"", "course", "vocab", "review", "grammar", "spell", "scenes", ""};
+        for (int i = 0; i < navItems.length; i++) {
+            if (navItems[i] == null) continue;
+            boolean on = nm[i].equals(mode);
+            navItems[i].setTextColor(on ? C_GREEN : C_MUTED);
+            navItems[i].setTypeface(on ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT);
+        }
+    }
+
+    void switchMode(String m) {
+        mode = m;
+        sceneIdx = -1; sceneAns = null;
+        unitIdx = -1; unitStep = 0; unitWordsView = false;
+        vocabTheme = null; vocabSearched = false; vocabQuery = ""; vocabLimit = 200;
+        vidIdx = -1; hbLvl = null; hbIdx = -1;
+        grPos = 0; grOk = 0; grBad = 0; grChosen = -1; grChecked = false; grInput = "";
+        spPos = 0; spOk = 0; spBad = 0; spWrong.clear(); spChecked = false; spRevealed = false; spHint = false; spInput = "";
+        if ("spell".equals(mode)) spIds = Data.dailyIds(this);
+        markNav();
         route();
     }
 
@@ -1224,13 +1286,79 @@ public class StudyActivity extends Activity {
         LinearLayout r = col();
         r.setPadding(dp(12), dp(9), dp(12), dp(9));
         r.setBackground(rounded(C_CARD, 12, C_LINE));
-        r.addView(tv("🔊 " + Data.emoji(w) + " " + Data.term(w), 16, C_INK, true));
+        LinearLayout ttl = row();
+        ttl.addView(tv("🔊 " + Data.emoji(w) + " " + Data.term(w), 16, C_INK, true));
+        if (Data.senses.optJSONObject(Data.term(w)) != null) {
+            TextView sb = tv("多义", 10, C_GOLD, true);
+            sb.setBackground(rounded(0xFFFDF1D8, 8, 0xFFE6CF9E));
+            sb.setPadding(dp(6), dp(1), dp(6), dp(1));
+            LinearLayout.LayoutParams sp = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+            sp.leftMargin = dp(7);
+            ttl.addView(sb, sp);
+        }
+        r.addView(ttl);
         r.addView(tv(Data.zh(w), 13, C_MUTED, false), lp(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT, dp(2)));
+        r.addView(tv("点开看详情 ›", 11, 0xFFA09070, false), lp(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT, dp(3)));
         r.setOnClickListener(new View.OnClickListener() {
             @Override
-            public void onClick(View v) { spk.speakWord(ww); }
+            public void onClick(View v) { wordDetail(ww); }
         });
         cur.addView(r, lp(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT, dp(6)));
+    }
+
+    void wordDetail(final int w) {
+        LinearLayout box = col();
+        box.setPadding(dp(20), dp(18), dp(20), dp(6));
+        box.addView(tv((Data.emoji(w) + " " + Data.term(w)).trim(), 22, C_INK, true));
+        String forms = Data.forms(w);
+        if (forms.length() > 0) box.addView(tv(forms, 13, C_MUTED, false), lp(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT, dp(2)));
+        box.addView(tv(Data.zh(w), 16, C_INK, false), lp(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT, dp(10)));
+        String ex = Data.ex(w);
+        if (ex != null && ex.length() > 0) {
+            TextView e = tv(ex, 14, C_INK, false);
+            e.setTypeface(Typeface.defaultFromStyle(Typeface.ITALIC));
+            box.addView(e, lp(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT, dp(10)));
+            String ez = Data.exZh(w);
+            if (ez != null && ez.length() > 0) box.addView(tv(ez, 12, C_MUTED, false));
+        }
+        JSONObject sd = Data.senses.optJSONObject(Data.term(w));
+        if (sd != null) {
+            JSONArray ss = sd.optJSONArray("s");
+            if (ss != null && ss.length() > 0) {
+                box.addView(tv("一词多义", 12, C_GOLD, true), lp(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT, dp(12)));
+                for (int k = 0; k < ss.length(); k++) {
+                    JSONArray x = ss.optJSONArray(k);
+                    if (x == null) continue;
+                    box.addView(tv("· " + x.optString(0, ""), 14, C_INK, true), lp(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT, dp(6)));
+                    TextView de = tv(x.optString(1, ""), 13, C_MUTED, false);
+                    de.setTypeface(Typeface.defaultFromStyle(Typeface.ITALIC));
+                    box.addView(de);
+                    String z2 = x.optString(2, "");
+                    if (z2.length() > 0) box.addView(tv(z2, 12, C_MUTED, false));
+                }
+            }
+            JSONArray ee = sd.optJSONArray("e");
+            if (ee != null && ee.length() > 0) {
+                box.addView(tv("更多例句", 12, C_GOLD, true), lp(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT, dp(12)));
+                for (int k = 0; k < ee.length(); k++) {
+                    JSONArray x = ee.optJSONArray(k);
+                    if (x == null) continue;
+                    TextView de = tv(x.optString(0, ""), 13, C_INK, false);
+                    de.setTypeface(Typeface.defaultFromStyle(Typeface.ITALIC));
+                    box.addView(de, lp(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT, dp(6)));
+                    box.addView(tv(x.optString(1, ""), 12, C_MUTED, false));
+                }
+            }
+        }
+        String d = Data.detail(w);
+        if (d != null && d.length() > 0) box.addView(tv("详解 · " + d, 12, C_MUTED, false), lp(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT, dp(12)));
+        ScrollView sv = new ScrollView(this);
+        sv.addView(box);
+        new AlertDialog.Builder(this).setView(sv).setPositiveButton("关闭", null)
+                .setNeutralButton("🔊 听读音", new DialogInterface.OnClickListener() {
+                    @Override public void onClick(DialogInterface dd, int which) { spk.speakWord(w); }
+                }).show();
     }
 
     void showVocab() {
