@@ -706,7 +706,7 @@ public class MainActivity extends Activity {
                     if (Math.abs(dx) > dp(40) && Math.abs(dx) > Math.abs(dy)) {
                         flipCard();                      // 左右滑：翻面
                     } else if (Math.abs(dy) > dp(50) && Math.abs(dy) > Math.abs(dx) && !scrolled) {
-                        if (dy < 0) prevCard(); else nextCard();   // 上滑上一张，下滑下一张
+                        if (dy < 0) nextCard(); else prevCard();   // 上滑下一张，下滑上一张
                     }
                 }
                 return super.dispatchTouchEvent(ev);
@@ -771,7 +771,7 @@ public class MainActivity extends Activity {
             });
             body.addView(say, lp(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT, dp(cm ? 5 : 10)));
 
-            TextView hint = tv("左右滑翻面 · 上滑上一张 · 下滑下一张", cm ? 10 : 12, 0xFFB0A48E, false);
+            TextView hint = tv("左右滑翻面 · 上滑下一张 · 下滑上一张", cm ? 10 : 12, 0xFFB0A48E, false);
             hint.setGravity(Gravity.CENTER);
             body.addView(hint, lp(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT, dp(cm ? 5 : 12)));
 
@@ -908,7 +908,7 @@ public class MainActivity extends Activity {
             });
             body.addView(say2, lp(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT, dp(cm ? 6 : 10)));
 
-            TextView hint = tv("左右滑翻回 · 上滑上一张 · 下滑下一张", cm ? 10 : 12, 0xFFB0A48E, false);
+            TextView hint = tv("左右滑翻回 · 上滑下一张 · 下滑上一张", cm ? 10 : 12, 0xFFB0A48E, false);
             hint.setGravity(Gravity.CENTER);
             body.addView(hint, lp(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT, dp(cm ? 6 : 12)));
 
@@ -981,22 +981,33 @@ public class MainActivity extends Activity {
         setTab(1);
     }
 
-    /** 下滑：下一张 */
+    /** 下一张（上滑触发） */
+    void slideCard(int dir) {
+        final View cv = cardView;
+        if (cv == null) return;
+        cv.setTranslationY(dp(dir * 44));
+        cv.setAlpha(0.35f);
+        cv.animate().translationY(0).alpha(1f).setDuration(190)
+                .setInterpolator(new DecelerateInterpolator()).start();
+    }
+
     void nextCard() {
         int[] ids = cardOrder != null ? cardOrder : Data.dailyIds(this);
         if (cardPos < ids.length - 1) {
             cardPos++;
             showingBack = false;
             setTab(1);
+            slideCard(1);
         }
     }
 
-    /** 上滑：上一张 */
+    /** 上一张（下滑触发） */
     void prevCard() {
         if (cardPos > 0) {
             cardPos--;
             showingBack = false;
             setTab(1);
+            slideCard(-1);
         }
     }
 
