@@ -241,6 +241,36 @@ public class Data {
                 .putString("daily", raw).apply();
     }
 
+    /** 熟悉度：lv 2=已知 1=模糊 0=未知（和网页版 rating 一致），同时记一条今日已练。 */
+    public static void rate(Context c, int idx, int lv) {
+        SharedPreferences p = prefs(c);
+        Set<String> mastered = new HashSet<String>(p.getStringSet("mastered", new HashSet<String>()));
+        Set<String> review = new HashSet<String>(p.getStringSet("review", new HashSet<String>()));
+        String k = String.valueOf(idx);
+        if (lv == 2) { mastered.add(k); review.remove(k); }
+        else { mastered.remove(k); review.add(k); }
+        JSONObject lvls = new JSONObject();
+        try { lvls = new JSONObject(p.getString("levels", "{}")); } catch (Exception e) { }
+        try {
+            int cur = lvls.optInt(k, 0);
+            int nv = lv == 2 ? Math.min(3, cur + 1) : (lv == 1 ? Math.max(1, cur - 1) : 0);
+            lvls.put(k, nv);
+        } catch (Exception e) { }
+        String raw = p.getString("daily", "");
+        try {
+            JSONObject o = new JSONObject(raw);
+            JSONArray done = o.optJSONArray("done");
+            if (done == null) done = new JSONArray();
+            boolean has = false;
+            for (int i = 0; i < done.length(); i++) if (done.optInt(i) == idx) has = true;
+            if (!has) done.put(idx);
+            o.put("done", done);
+            raw = o.toString();
+        } catch (Exception e) { }
+        p.edit().putStringSet("mastered", mastered).putStringSet("review", review)
+                .putString("daily", raw).putString("levels", lvls.toString()).apply();
+    }
+
     public static boolean isDone(Context c, int idx) {
         try {
             JSONObject o = new JSONObject(prefs(c).getString("daily", ""));
