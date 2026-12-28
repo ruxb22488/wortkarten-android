@@ -32,6 +32,7 @@ public class Data {
     public static JSONObject conj = new JSONObject();
     public static JSONObject senses = new JSONObject();
     public static JSONArray lesen = new JSONArray();
+    public static JSONObject dino = new JSONObject();
     private static boolean loaded = false;
 
     public static final int DAILY = 20;
@@ -70,6 +71,8 @@ public class Data {
             if (sn != null) senses = sn;
             JSONArray ls = root.optJSONArray("lesen");
             if (ls != null) lesen = ls;
+            JSONObject dn = root.optJSONObject("dino");
+            if (dn != null) dino = dn;
         } catch (Exception e) {
             // 保持空数据，界面会显示 0 词
         }
