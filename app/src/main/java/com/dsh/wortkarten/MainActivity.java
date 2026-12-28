@@ -302,6 +302,8 @@ public class MainActivity extends Activity {
             public void onClick(View v) {
                 if (quiz) {
                     openTest("word");
+                } else if ("dino".equals(mode)) {
+                    startActivity(new Intent(MainActivity.this, DinoActivity.class));
                 } else if (isTest) {
                     openTest(mode);
                 } else {
@@ -321,6 +323,7 @@ public class MainActivity extends Activity {
 
         studyCard(ll, "✎", "测验", "看德语选中文，10 题计分", "", true);
         studyCard(ll, "🎧", "听力测试", "三层：听单词 → 听例句 → 听音选拼写", "listen", false);
+        studyCard(ll, "🎬", "Dino 听力", "7 本短篇故事 · 70 章 · 听后选择 538 题", "dino", false);
         studyCard(ll, "📖", "阅读理解", "三层：读对话，回答理解题", "reading", false);
         studyCard(ll, "🔤", "拼写测试", "看中文写德语，今天 20 词", "spell", false);
         studyCard(ll, "💬", "情景交际", "16 个生活场景：对话 / 句型 / 小测验", "scenes", false);
