@@ -28,7 +28,7 @@ New-Item -ItemType Directory -Force -Path $out, "$out\gen", "$out\classes", "$ou
 if ($LASTEXITCODE -ne 0) { throw "aapt2 compile failed" }
 Write-Host "[1/6] resources compiled"
 
-& "$bt\aapt2.exe" link -o "$out\base.apk" --manifest "$proj\AndroidManifest.xml" -I $jar -R "$out\res.zip" -A "$proj\assets" --java "$out\gen" --min-sdk-version 23 --target-sdk-version 34 --version-code 10 --version-name 1.6.2 --auto-add-overlay
+& "$bt\aapt2.exe" link -o "$out\base.apk" --manifest "$proj\AndroidManifest.xml" -I $jar -R "$out\res.zip" -A "$proj\assets" --java "$out\gen" --min-sdk-version 23 --target-sdk-version 34 --version-code 11 --version-name 1.7.0 --auto-add-overlay
 if ($LASTEXITCODE -ne 0) { throw "aapt2 link failed" }
 Write-Host "[2/6] resources linked"
 
@@ -41,7 +41,7 @@ Write-Host ("[3/6] java compiled ({0} files)" -f $javaFiles.Count)
 # 这台机器的 d8（R8 8.2.2-dev）遇到非静态内部类 / 实例里的匿名类会 NPE：
 # 合成参数（this$0 / val$）在 MethodParameters 里 name_index=0。删掉该元数据属性再交给 d8。
 & $py (Join-Path $root "_build\strip_enclosing.py") "$out\classes" *> "$out\strip.log"
-Get-Content "$out\strip.log" | ForEach-Object { Write-Host $_ }
+if (Test-Path "$out\strip.log") { Get-Content "$out\strip.log" | ForEach-Object { Write-Host $_ } } else { Write-Host "WARN: strip.log missing" }
 Write-Host "strip exit=$LASTEXITCODE"
 if ($LASTEXITCODE -ne 0) { throw "strip MethodParameters failed" }
 
@@ -60,7 +60,7 @@ if ($LASTEXITCODE -ne 0) { throw "dex packaging failed" }
 if ($LASTEXITCODE -ne 0) { throw "zipalign failed" }
 Write-Host "[5/6] aligned"
 
-$apk = Join-Path $root "Wortkarten-1.6.2.apk"
+$apk = Join-Path $root "Wortkarten-1.7.0.apk"
 & "$bt\apksigner.bat" sign --ks $ks --ks-pass pass:deutsch2026 --key-pass pass:deutsch2026 `
     --ks-key-alias deutsch --v1-signing-enabled true --v2-signing-enabled true --v3-signing-enabled true `
     --out $apk "$out\aligned.apk"
