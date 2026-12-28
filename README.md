@@ -10,7 +10,7 @@
 
 ### 下载安装
 
-- 到 [Releases](../../releases) 下载 `Wortkarten-1.6.2.apk`
+- 到 [Releases](../../releases) 下载 `Wortkarten-1.7.0.apk`
 - 包名 `com.dsh.wortkarten`，minSdk 23（Android 6.0+），targetSdk 34
 - 和旧版（WebView 套壳）同一个签名，可以直接覆盖安装
 
@@ -20,7 +20,7 @@
 |---|---|
 | 今日 | 每天 20 词（到期复习最多 8 个 + 新词补齐），进度条 + 今日词表 |
 | 词卡 | 挂在绳上的拍立得（挂绳 + 木夹，卡片略微歪斜）；点一下翻面；🔊 听读音 / 听例句（内置离线 opus，缺失时退回系统德语 TTS）；背面有词性 / 类型 / 主题 / 出自单元、例句 + 中文、详解，以及**动词变位**：现在时六个人称 + 过去式 + 第二分词 + 一句变化规则；✓ 会 / ✗ 忘了 |
-| 学习 | 9 个入口：**测验**（4 选 1，10 题）、**拼写测试**（看中文写德语，今天 20 词，提示 / 听音 / 看答案 / 错词重测）、**情景交际**（16 个场景：对话 + 句型 + 小测验）、**语法练习**（105 题填空 + 选择，带讲解）、**语法手册**（43 条）、**待复习**、**课程**（50 个单元 + 426 条视频要点 + 逐句转写）、**词库**（6573 词：搜索 / 按等级 A1–B2 / 按 25 个主题，点词听读音）、**同步**（同一 WiFi 下 8787 端口互传进度） |
+| 学习 | 10 个入口：**Dino 听力**（7 本短篇故事 · 70 章 · 听后选择 538 题，内置 79 MB opus 朗读）、**测验**（4 选 1，10 题）、**拼写测试**（看中文写德语，今天 20 词，提示 / 听音 / 看答案 / 错词重测）、**情景交际**（16 个场景：对话 + 句型 + 小测验）、**语法练习**（105 题填空 + 选择，带讲解）、**语法手册**（43 条）、**待复习**、**课程**（50 个单元 + 426 条视频要点 + 逐句转写）、**词库**（6573 词：搜索 / 按等级 A1–B2 / 按 25 个主题，点词听读音）、**同步**（同一 WiFi 下 8787 端口互传进度） |
 | 资料库 | 42 本：文字书进阅读器（字号 A− / A＋、进度记忆）；有图的进看图（点左右翻页、双击 / 双指缩放、拖动、亮度 +25%） |
 | 我的 | 已掌握 / 待复习 / 今日已学统计，自动朗读开关、语速滑条、重置进度 |
 
@@ -55,7 +55,7 @@ tools/strip_enclosing.py     构建辅助（去掉 MethodParameters，见下）
 
 ```powershell
 python tools/build_native_data.py     # 生成 app/src/main/assets/wk.json
-powershell -File tools/build_apk.ps1  # → Wortkarten-1.6.2.apk
+powershell -File tools/build_apk.ps1  # → Wortkarten-1.7.0.apk
 ```
 
 - 还需要 `app/src/main/assets/img/`（2748 张 webp）和 `app/src/main/assets/audio/`（11617 条 opus）——体积大，没放进仓库，APK 里已包含。
@@ -76,7 +76,7 @@ powershell -File tools/build_apk.ps1  # → Wortkarten-1.6.2.apk
 
 ### Download & install
 
-- Get `Wortkarten-1.6.2.apk` from [Releases](../../releases)
+- Get `Wortkarten-1.7.0.apk` from [Releases](../../releases)
 - Package `com.dsh.wortkarten`, minSdk 23 (Android 6.0+), targetSdk 34
 - Signed with the same key as the previous (WebView-shell) version, so it installs as an in-place upgrade
 
@@ -86,7 +86,7 @@ powershell -File tools/build_apk.ps1  # → Wortkarten-1.6.2.apk
 |---|---|
 | Today | 20 words per day (up to 8 due reviews + new words), progress bar and today's word list |
 | Cards | Polaroids hanging on a string (string + wooden clip, slightly tilted); tap to flip; 🔊 word / example pronunciation (offline opus, falls back to system German TTS); back shows part of speech / type / topic / source unit, example + Chinese, notes, and **verb conjugation**: present tense for all six persons + past + past participle + a one-line rule hint; ✓ known / ✗ forgot |
-| Study | 9 entries: **Quiz** (4-choice, 10 questions), **Spelling test** (Chinese → German, today's 20 words, hint / audio / reveal / retry wrong words), **Scenes** (16 everyday situations: dialogue + phrases + mini quiz), **Grammar practice** (105 fill-in + choice questions with explanations), **Grammar handbook** (43 entries), **To review**, **Course** (50 units + 426 video key points + sentence-by-sentence transcripts), **Vocabulary** (6,573 words: search / by level A1–B2 / by 25 topics, tap to listen), **Sync** (share progress over the same Wi-Fi, port 8787) |
+| Study | 10 entries: **Dino listening** (7 short-story books, 70 chapters, 538 listen-then-choose questions, 79 MB opus narration built in), **Quiz** (4-choice, 10 questions), **Spelling test** (Chinese → German, today's 20 words, hint / audio / reveal / retry wrong words), **Scenes** (16 everyday situations: dialogue + phrases + mini quiz), **Grammar practice** (105 fill-in + choice questions with explanations), **Grammar handbook** (43 entries), **To review**, **Course** (50 units + 426 video key points + sentence-by-sentence transcripts), **Vocabulary** (6,573 words: search / by level A1–B2 / by 25 topics, tap to listen), **Sync** (share progress over the same Wi-Fi, port 8787) |
 | Library | 42 books: text books open in the reader (font A− / A＋, progress remembered); illustrated books open the image viewer (tap to turn pages, double-tap / pinch zoom, pan, brightness +25%) |
 | Me | Mastered / to-review / learned-today stats, auto-read switch, speech-rate slider, reset progress |
 
@@ -121,7 +121,7 @@ Requires Android SDK build-tools 34, platforms/android-34 and JDK 21.
 
 ```powershell
 python tools/build_native_data.py     # → app/src/main/assets/wk.json
-powershell -File tools/build_apk.ps1  # → Wortkarten-1.6.2.apk
+powershell -File tools/build_apk.ps1  # → Wortkarten-1.7.0.apk
 ```
 
 - You also need `app/src/main/assets/img/` (2,748 webp) and `app/src/main/assets/audio/` (11,617 opus) — too large for the repo, already bundled in the APK.
@@ -142,7 +142,7 @@ powershell -File tools/build_apk.ps1  # → Wortkarten-1.6.2.apk
 
 ### Download & Installation
 
-- `Wortkarten-1.6.2.apk` unter [Releases](../../releases) herunterladen
+- `Wortkarten-1.7.0.apk` unter [Releases](../../releases) herunterladen
 - Paket `com.dsh.wortkarten`, minSdk 23 (Android 6.0+), targetSdk 34
 - Mit demselben Schlüssel signiert wie die vorherige (WebView-)Version — installiert sich als Update
 
@@ -152,7 +152,7 @@ powershell -File tools/build_apk.ps1  # → Wortkarten-1.6.2.apk
 |---|---|
 | Heute | 20 Wörter pro Tag (bis zu 8 fällige Wiederholungen + neue Wörter), Fortschrittsbalken und Wortliste des Tages |
 | Karten | An einer Schnur hängende Polaroids (Schnur + Holzklipp, leicht schief); antippen zum Umdrehen; 🔊 Wort / Beispiel (Offline-Opus, sonst System-TTS); Rückseite mit Wortart / Typ / Thema / Quellenlektion, Beispiel + Chinesisch, Erklärungen und **Konjugation**: Präsens für alle sechs Personen + Präteritum + Partizip II + eine Regelzeile; ✓ gewusst / ✗ vergessen |
-| Lernen | 9 Einträge: **Test** (4 Optionen, 10 Fragen), **Diktat** (Chinesisch → Deutsch, 20 Wörter des Tages, Hinweis / Aussprache / Lösung / falsche Wörter wiederholen), **Szenen** (16 Alltagssituationen: Dialog + Sätze + Mini-Quiz), **Grammatik** (105 Lücken- und Auswahlfragen mit Erklärung), **Grammatikhandbuch** (43 Einträge), **Zu wiederholen**, **Kurs** (50 Lektionen + 426 Videokernpunkte + Satz-für-Satz-Transkript), **Wortschatz** (6.573 Wörter: Suche / nach Niveau A1–B2 / nach 25 Themen, antippen zum Hören), **Sync** (Fortschritt im selben WLAN austauschen, Port 8787) |
+| Lernen | 10 Einträge: **Dino-Hörverstehen** (7 Kurzgeschichten-Bände, 70 Kapitel, 538 Fragen zum Hören-und-Auswählen, 79 MB opus-Vertonung eingebaut), **Test** (4 Optionen, 10 Fragen), **Diktat** (Chinesisch → Deutsch, 20 Wörter des Tages, Hinweis / Aussprache / Lösung / falsche Wörter wiederholen), **Szenen** (16 Alltagssituationen: Dialog + Sätze + Mini-Quiz), **Grammatik** (105 Lücken- und Auswahlfragen mit Erklärung), **Grammatikhandbuch** (43 Einträge), **Zu wiederholen**, **Kurs** (50 Lektionen + 426 Videokernpunkte + Satz-für-Satz-Transkript), **Wortschatz** (6.573 Wörter: Suche / nach Niveau A1–B2 / nach 25 Themen, antippen zum Hören), **Sync** (Fortschritt im selben WLAN austauschen, Port 8787) |
 | Bibliothek | 42 Bücher: Textbücher im Leser (Schrift A− / A＋, Fortschritt wird gemerkt); Bildbände im Bildbetrachter (Tippen zum Blättern, Doppeltippen / Pinch-Zoom, Verschieben, Helligkeit +25 %) |
 | Ich | Statistik „gewusst / zu wiederholen / heute gelernt“, Auto-Vorlesen, Sprechtempo, Fortschritt zurücksetzen |
 
@@ -187,7 +187,7 @@ Benötigt Android SDK build-tools 34, platforms/android-34 und JDK 21.
 
 ```powershell
 python tools/build_native_data.py     # → app/src/main/assets/wk.json
-powershell -File tools/build_apk.ps1  # → Wortkarten-1.6.2.apk
+powershell -File tools/build_apk.ps1  # → Wortkarten-1.7.0.apk
 ```
 
 - Außerdem werden `app/src/main/assets/img/` (2.748 WebP) und `app/src/main/assets/audio/` (11.617 Opus) gebraucht — zu groß fürs Repository, in der APK bereits enthalten.
